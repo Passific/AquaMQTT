@@ -1,0 +1,27 @@
+esphome:
+  name: aquamitm-component-test
+
+external_components:
+  - source:
+      type: local
+      path: ../../../components
+
+esp32:
+  board: arduino_nano_esp32
+  framework:
+    type: arduino
+
+logger:
+
+wifi:
+  ssid: test-network
+  password: test-password
+
+api:
+
+time:
+  - platform: sntp
+    id: local_time
+
+packages:
+  aquamitm: !include common.yaml

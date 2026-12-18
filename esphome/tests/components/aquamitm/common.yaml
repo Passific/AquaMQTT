@@ -1,0 +1,28 @@
+aquamitm:
+  id: heat_pump
+  mode: mitm
+  hardware: nano_esp32
+  stop_bits: 2
+  time_id: local_time
+  water_temperature:
+    name: Water Temperature
+  target_temperature:
+    name: Target Water Temperature
+  total_energy:
+    name: Total Energy
+  heating_element_active:
+    name: Heating Element Active
+  operation_mode:
+    name: Operation Mode
+  operation_mode_control:
+    name: Operation Mode Control
+  operation_type_control:
+    name: Operation Type Control
+  target_temperature_control:
+    name: Target Temperature Control
+  reset_overrides:
+    name: Reset Overrides
+  pv_heatpump_override:
+    name: PV Heat Pump
+  heating_element_control:
+    name: Heating Element Allowed

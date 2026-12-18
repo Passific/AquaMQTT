@@ -1,0 +1,27 @@
+esphome:
+  name: aquamitm-mitm-idf-test
+
+external_components:
+  - source:
+      type: local
+      path: ../../../components
+
+esp32:
+  board: esp32-s3-devkitc-1
+  framework:
+    type: esp-idf
+
+logger:
+
+wifi:
+  ssid: test-network
+  password: test-password
+
+api:
+
+time:
+  - platform: sntp
+    id: local_time
+
+packages:
+  aquamitm: !include common.yaml

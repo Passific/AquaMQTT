@@ -1,0 +1,31 @@
+esphome:
+  name: aquamitm-listener-c3-test
+
+external_components:
+  - source:
+      type: local
+      path: ../../../components
+
+esp32:
+  board: esp32-c3-devkitm-1
+  framework:
+    type: esp-idf
+
+logger:
+
+wifi:
+  ssid: test-network
+  password: test-password
+
+api:
+
+aquamitm:
+  id: heat_pump
+  mode: listener
+  protocol: odyssee
+  hardware: custom
+  main_rx_pin: GPIO4
+  water_temperature:
+    name: Water Temperature
+  protocol_version:
+    name: Protocol Version

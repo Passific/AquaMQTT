@@ -1,0 +1,20 @@
+esphome:
+  name: aquamitm-fixed-legacy-test
+
+external_components:
+  - source:
+      type: local
+      path: ../../../components
+
+esp32:
+  board: esp32-s3-devkitc-1
+  framework:
+    type: esp-idf
+
+logger:
+
+aquamitm:
+  mode: listener
+  protocol: legacy
+  hardware: custom
+  main_rx_pin: GPIO4

@@ -1,0 +1,20 @@
+esphome:
+  name: aquamitm-fixed-next-test
+
+external_components:
+  - source:
+      type: local
+      path: ../../../components
+
+esp32:
+  board: esp32-s3-devkitc-1
+  framework:
+    type: arduino
+
+logger:
+
+aquamitm:
+  mode: listener
+  protocol: next
+  hardware: custom
+  main_rx_pin: GPIO4

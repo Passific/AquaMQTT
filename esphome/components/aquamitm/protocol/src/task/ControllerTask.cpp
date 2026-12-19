@@ -8,7 +8,7 @@
 #include "state/HMIStateProxy.h"
 
 namespace aquamitm {
-static const char *const TAG = "aquamitm.controller";
+static const char *const CONTROLLER_TAG = "aquamitm.controller";
 
 ControllerTask::ControllerTask()
     : mBuffer(message::FrameBufferChannel::CH_MAIN),
@@ -24,11 +24,11 @@ bool ControllerTask::spawn() {
   TaskHandle_t handle = nullptr;
   if (xTaskCreatePinnedToCore(ControllerTask::innerTask, "controllerTaskLoop", 2000, this, 4, &handle, 1) != pdPASS ||
       handle == nullptr) {
-    ESP_LOGE(TAG, "Failed to create controller task");
+    ESP_LOGE(CONTROLLER_TAG, "Failed to create controller task");
     return false;
   }
   if (esp_task_wdt_add(handle) != ESP_OK) {
-    ESP_LOGW(TAG, "Failed to register controller task with watchdog");
+    ESP_LOGW(CONTROLLER_TAG, "Failed to register controller task with watchdog");
   }
   return true;
 }
@@ -47,14 +47,14 @@ bool ControllerTask::spawn() {
 void ControllerTask::setup()  // NOLINT(*-convert-member-functions-to-static)
 {
   if (!SerialPort::setup_output(config::GPIO_ENABLE_TX_MAIN)) {
-    ESP_LOGE(TAG, "Failed to initialize main TX-enable GPIO");
+    ESP_LOGE(CONTROLLER_TAG, "Failed to initialize main TX-enable GPIO");
     this->mStartupFailed.store(true, std::memory_order_relaxed);
     esp_task_wdt_delete(nullptr);
     vTaskDelete(nullptr);
   }
   if (!this->mSerial.begin(config::DEFAULT_SERIAL_BAUD, config::DEFAULT_SERIAL_STOP_BITS, config::GPIO_MAIN_RX,
                            config::GPIO_MAIN_TX)) {
-    ESP_LOGE(TAG, "Failed to initialize main UART");
+    ESP_LOGE(CONTROLLER_TAG, "Failed to initialize main UART");
     this->mStartupFailed.store(true, std::memory_order_relaxed);
     esp_task_wdt_delete(nullptr);
     vTaskDelete(nullptr);
@@ -101,13 +101,14 @@ void ControllerTask::loop() {
         BufferStatistics{mBuffer.getHandledCount(), mBuffer.getUnhandledCount(), mBuffer.getCRCFailedCount(),
                          mBuffer.getDroppedCount(), mMessagesSent});
 
-    ESP_LOGI(TAG, "handled=%llu, unhandled=%llu, sent=%llu, crc_fails=%llu, dropped_bytes=%llu",
+    ESP_LOGI(CONTROLLER_TAG, "handled=%llu, unhandled=%llu, sent=%llu, crc_fails=%llu, dropped_bytes=%llu",
              static_cast<unsigned long long>(mBuffer.getHandledCount()),
              static_cast<unsigned long long>(mBuffer.getUnhandledCount()),
              static_cast<unsigned long long>(mMessagesSent),
              static_cast<unsigned long long>(mBuffer.getCRCFailedCount()),
              static_cast<unsigned long long>(mBuffer.getDroppedCount()));
-    ESP_LOGD(TAG, "stack high-water mark: %u words", static_cast<unsigned int>(uxTaskGetStackHighWaterMark(nullptr)));
+    ESP_LOGD(CONTROLLER_TAG, "stack high-water mark: %u words",
+             static_cast<unsigned int>(uxTaskGetStackHighWaterMark(nullptr)));
 
     mLastStatisticsUpdate = SerialPort::millis();
   }
@@ -125,7 +126,7 @@ void ControllerTask::sendMessage194() {
       HMIStateProxy::getInstance().copyFrame(message::HMI_MESSAGE_IDENTIFIER, mTransferBuffer, version, checksumType);
 
   if (length <= 0 || version == message::PROTOCOL_UNKNOWN) {
-    ESP_LOGW(TAG, "No HMI message available to forward");
+    ESP_LOGW(CONTROLLER_TAG, "No HMI message available to forward");
     return;
   }
 

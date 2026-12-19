@@ -10,7 +10,7 @@
 #include "state/HMIStateProxy.h"
 #include "state/MainStateProxy.h"
 
-namespace esphome::aquamitm {
+namespace esphome::aqua_mitm {
 
 static const char *const TAG = "aquamitm";
 
@@ -404,4 +404,4 @@ void AquaMITMComponent::reset_overrides() {
   }
 }
 
-}  // namespace esphome::aquamitm
+}  // namespace esphome::aqua_mitm

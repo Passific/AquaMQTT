@@ -21,12 +21,12 @@ AUTO_LOAD = [
     "time",
 ]
 
-aquamitm_ns = cg.esphome_ns.namespace("aquamitm")
-AquaMITMComponent = aquamitm_ns.class_("AquaMITMComponent", cg.Component)
-AquaMITMSelect = aquamitm_ns.class_("AquaMITMSelect", select.Select)
-AquaMITMTargetNumber = aquamitm_ns.class_("AquaMITMTargetNumber", number.Number)
-AquaMITMResetButton = aquamitm_ns.class_("AquaMITMResetButton", button.Button)
-AquaMITMControlSwitch = aquamitm_ns.class_("AquaMITMControlSwitch", switch.Switch)
+aqua_mitm_ns = cg.esphome_ns.namespace("aqua_mitm")
+AquaMITMComponent = aqua_mitm_ns.class_("AquaMITMComponent", cg.Component)
+AquaMITMSelect = aqua_mitm_ns.class_("AquaMITMSelect", select.Select)
+AquaMITMTargetNumber = aqua_mitm_ns.class_("AquaMITMTargetNumber", number.Number)
+AquaMITMResetButton = aqua_mitm_ns.class_("AquaMITMResetButton", button.Button)
+AquaMITMControlSwitch = aqua_mitm_ns.class_("AquaMITMControlSwitch", switch.Switch)
 
 SENSORS = {
     "water_temperature": (0, "°C", "temperature", 1, "measurement"),

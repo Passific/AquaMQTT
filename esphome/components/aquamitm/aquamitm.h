@@ -19,7 +19,7 @@
 
 namespace protocol_lib = ::aquamitm;
 
-namespace esphome::aquamitm {
+namespace esphome::aqua_mitm {
 
 class AquaMITMComponent : public Component {
  public:
@@ -175,4 +175,4 @@ class AquaMITMControlSwitch : public esphome::switch_::Switch {
   uint8_t control_;
 };
 
-}  // namespace esphome::aquamitm
+}  // namespace esphome::aqua_mitm

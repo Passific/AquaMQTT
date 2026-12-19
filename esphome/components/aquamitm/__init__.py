@@ -88,12 +88,12 @@ CONFIG_SCHEMA = cv.All(
             ),
             cv.Optional("stop_bits", default=2): cv.one_of(1, 2, int=True),
             cv.Optional("time_id"): cv.use_id(time.RealTimeClock),
-            cv.Optional("main_rx_pin"): pins.internal_gpio_input_pin_schema(),
-            cv.Optional("main_tx_pin"): pins.internal_gpio_output_pin_schema(),
-            cv.Optional("hmi_rx_pin"): pins.internal_gpio_input_pin_schema(),
-            cv.Optional("hmi_tx_pin"): pins.internal_gpio_output_pin_schema(),
-            cv.Optional("enable_tx_main_pin"): pins.internal_gpio_output_pin_schema(),
-            cv.Optional("enable_tx_hmi_pin"): pins.internal_gpio_output_pin_schema(),
+            cv.Optional("main_rx_pin"): pins.internal_gpio_input_pin_schema,
+            cv.Optional("main_tx_pin"): pins.internal_gpio_output_pin_schema,
+            cv.Optional("hmi_rx_pin"): pins.internal_gpio_input_pin_schema,
+            cv.Optional("hmi_tx_pin"): pins.internal_gpio_output_pin_schema,
+            cv.Optional("enable_tx_main_pin"): pins.internal_gpio_output_pin_schema,
+            cv.Optional("enable_tx_hmi_pin"): pins.internal_gpio_output_pin_schema,
             **{
                 cv.Optional(key): sensor.sensor_schema(
                     unit_of_measurement=unit,

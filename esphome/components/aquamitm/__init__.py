@@ -208,6 +208,7 @@ async def to_code(config):
 
     component_dir = Path(__file__).resolve().parent
     include_dir = (component_dir / "protocol" / "include").as_posix()
+    cg.add_build_flag(f'-I"{component_dir.as_posix()}"')
     cg.add_build_flag(f'-I"{include_dir}"')
 
     if config["mode"] == "listener":

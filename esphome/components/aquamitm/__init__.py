@@ -17,6 +17,7 @@ AUTO_LOAD = [
     "sensor",
     "switch",
     "text_sensor",
+    "time",
 ]
 
 aquamitm_ns = cg.esphome_ns.namespace("aquamitm")

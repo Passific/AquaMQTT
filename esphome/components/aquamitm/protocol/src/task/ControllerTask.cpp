@@ -74,7 +74,7 @@ void ControllerTask::loop() {
     if (valRead == 194) {
       // legacy/next sequence  67 -> 193 -> (74) -> 194
       // operator[] is safe to call even it is not properly filled, yet
-      if (mSequence[0] == 67 && mSequence[1] == 193 || mSequence[0] == 193 && mSequence[1] == 74) {
+      if ((mSequence[0] == 67 && mSequence[1] == 193) || (mSequence[0] == 193 && mSequence[1] == 74)) {
         sendMessage194();
         flushReadBuffer();
         mSequence.clear();

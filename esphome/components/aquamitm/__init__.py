@@ -2,6 +2,7 @@ from pathlib import Path
 
 import esphome.codegen as cg
 import esphome.config_validation as cv
+from esphome.core import CORE
 from esphome.const import CONF_ID, CONF_NUMBER
 
 from esphome import pins
@@ -208,8 +209,13 @@ async def to_code(config):
 
     component_dir = Path(__file__).resolve().parent
     include_dir = (component_dir / "protocol" / "include").as_posix()
-    cg.add_build_flag(f'-I"{component_dir.as_posix()}"')
-    cg.add_build_flag(f'-I"{include_dir}"')
+    if CORE.using_toolchain_esp_idf:
+        esp32.add_src_cmake(
+            f'target_include_directories(${{COMPONENT_LIB}} PRIVATE "{component_dir.as_posix()}" "{include_dir}")'
+        )
+    else:
+        cg.add_build_flag(f'-I"{component_dir.as_posix()}"')
+        cg.add_build_flag(f'-I"{include_dir}"')
 
     if config["mode"] == "listener":
         cg.add_define("AQUAMITM_ESPHOME_LISTENER_MODE")

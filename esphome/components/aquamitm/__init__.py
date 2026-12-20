@@ -471,11 +471,11 @@ async def to_code(config):
     )
     cg.add_define(
         "AQUAMITM_MAX_WATER_TEMPERATURE",
-        f"{config['max_water_temperature']:.6g}f",
+        config["max_water_temperature"],
     )
     cg.add_define(
         "AQUAMITM_ABSENCE_WATER_TEMPERATURE",
-        f"{config['absence_water_temperature']:.6g}f",
+        config["absence_water_temperature"],
     )
     if config["hardware"] == "esp32_devkit":
         cg.add_define("ENV_DEVKIT_ESP32")

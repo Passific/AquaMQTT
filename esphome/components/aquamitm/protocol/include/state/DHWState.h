@@ -6,7 +6,9 @@
 #include <freertos/FreeRTOS.h>
 #include <freertos/semphr.h>
 
+#if defined(AQUAMITM_DEBUG_FRAME_TIMING)
 #include <map>
+#endif
 
 #include "message/MessageConstants.h"
 
@@ -63,13 +65,15 @@ class DHWState {
   size_t copyFrame(uint8_t frameId, uint8_t *buffer, message::ProtocolVersion &version,
                    message::ProtocolChecksum &type);
 
+#if defined(AQUAMITM_DEBUG_FRAME_TIMING)
   void debugSaveFrameTiming(uint8_t fromFrameId, uint8_t toFrameId, unsigned long millis);
-
   std::map<uint8_t, std::map<uint8_t, unsigned long>> debugGetFrameTiming() const;
+#endif
 
+#if defined(AQUAMITM_DEBUG_DROPPED_MESSAGES)
   void debugAddToDropBuffer(message::FrameBufferChannel source, int val);
-
   size_t debugTakeDropBuffer(message::FrameBufferChannel source, uint8_t *buffer);
+#endif
 
  private:
   SemaphoreHandle_t mMutex;
@@ -94,10 +98,14 @@ class DHWState {
   BufferStatistics mMainStats;
   BufferStatistics mListenerStats;
 
+#if defined(AQUAMITM_DEBUG_FRAME_TIMING)
   std::map<uint8_t, std::map<uint8_t, unsigned long>> mFrameTiming;
+#endif
+#if defined(AQUAMITM_DEBUG_DROPPED_MESSAGES)
   RingBuf<uint8_t, message::HEATPUMP_MAX_FRAME_LENGTH> mDroppedBufferListener;
   RingBuf<uint8_t, message::HEATPUMP_MAX_FRAME_LENGTH> mDroppedBufferHmi;
   RingBuf<uint8_t, message::HEATPUMP_MAX_FRAME_LENGTH> mDroppedBufferController;
+#endif
 };
 
 }  // namespace aquamitm

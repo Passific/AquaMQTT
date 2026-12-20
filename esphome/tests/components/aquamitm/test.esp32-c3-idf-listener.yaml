@@ -25,7 +25,5 @@ aquamitm:
   protocol: odyssee
   hardware: custom
   main_rx_pin: GPIO4
-  water_temperature:
-    name: Water Temperature
-  protocol_version:
-    name: Protocol Version
+  debug_frame_timing: true
+  debug_dropped_messages: true

@@ -4,8 +4,6 @@
 #include <cstdint>
 
 namespace aquamitm::message {
-constexpr uint8_t HEATPUMP_MAX_FRAME_LENGTH = 70;
-
 constexpr uint8_t MESSAGE_PERIOD_MS = 100;
 
 enum class FrameBufferChannel { CH_LISTENER, CH_MAIN, CH_HMI };
@@ -40,6 +38,8 @@ constexpr uint8_t ERROR_MESSAGE_LENGTH_ODYSSEE = 68;
 
 constexpr uint8_t EXTRA_MESSAGE_IDENTIFIER = 217;
 constexpr uint8_t EXTRA_MESSAGE_LENGTH_ODYSSEE = 31;
+
+constexpr uint8_t HEATPUMP_MAX_FRAME_LENGTH = ERROR_MESSAGE_LENGTH_ODYSSEE + 3;
 
 // this will work as long as they will always differ in length
 static ProtocolVersion getVersionByIdentifier(uint8_t identifier, uint8_t length) {

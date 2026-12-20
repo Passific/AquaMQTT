@@ -175,6 +175,7 @@ void DHWState::setChecksumType(const ProtocolChecksum checksum) {
   xSemaphoreGive(mMutex);
 }
 
+#if defined(AQUAMITM_DEBUG_FRAME_TIMING)
 void DHWState::debugSaveFrameTiming(const uint8_t fromFrameId, const uint8_t toFrameId, const unsigned long millis) {
   if (!xSemaphoreTake(mMutex, portMAX_DELAY)) {
     return;
@@ -197,7 +198,9 @@ std::map<uint8_t, std::map<uint8_t, unsigned long>> DHWState::debugGetFrameTimin
 
   return timing;
 }
+#endif
 
+#if defined(AQUAMITM_DEBUG_DROPPED_MESSAGES)
 void DHWState::debugAddToDropBuffer(const FrameBufferChannel source, const int val) {
   if (!xSemaphoreTake(mMutex, portMAX_DELAY)) {
     return;
@@ -209,7 +212,7 @@ void DHWState::debugAddToDropBuffer(const FrameBufferChannel source, const int v
   } else if (source == FrameBufferChannel::CH_HMI) {
     buf = &mDroppedBufferHmi;
   } else {
-    buf = &mDroppedBufferController;;
+    buf = &mDroppedBufferController;
   }
 
   if (buf->isFull()) {
@@ -247,5 +250,6 @@ size_t DHWState::debugTakeDropBuffer(const FrameBufferChannel source, uint8_t *b
 
   return cursor;
 }
+#endif
 
 }  // namespace aquamitm

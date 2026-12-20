@@ -1,5 +1,6 @@
 #include "aquamitm.h"
 
+#include <cstdio>
 #include <cstring>
 #include <memory>
 
@@ -63,6 +64,48 @@ void AquaMITMComponent::loop() {
     return;
   }
   this->last_poll_ = now;
+
+#if defined(AQUAMITM_DEBUG_FRAME_TIMING) || defined(AQUAMITM_DEBUG_DROPPED_MESSAGES)
+  if (now - this->last_debug_update_ >= 5000) {
+    this->last_debug_update_ = now;
+
+#if defined(AQUAMITM_DEBUG_FRAME_TIMING)
+    const auto timings = protocol_lib::DHWState::getInstance().debugGetFrameTiming();
+    for (const auto &entry : timings) {
+      for (const auto &inner_entry : entry.second) {
+        ESP_LOGI(TAG, "Frame timing %u -> %u: %lu ms", static_cast<unsigned int>(entry.first),
+                 static_cast<unsigned int>(inner_entry.first),
+                 static_cast<unsigned long>(inner_entry.second));
+      }
+    }
+#endif
+
+#if defined(AQUAMITM_DEBUG_DROPPED_MESSAGES)
+    uint8_t dropped[protocol_lib::message::HEATPUMP_MAX_FRAME_LENGTH];
+    char hex[protocol_lib::message::HEATPUMP_MAX_FRAME_LENGTH * 3];
+    const auto log_dropped = [&dropped, &hex](protocol_lib::message::FrameBufferChannel channel,
+                                              const char *name) {
+      const size_t length =
+          protocol_lib::DHWState::getInstance().debugTakeDropBuffer(channel, dropped);
+      if (length == 0) {
+        return;
+      }
+      size_t cursor = 0;
+      for (size_t i = 0; i < length && cursor < sizeof(hex) - 2; i++) {
+        cursor += snprintf(&hex[cursor], sizeof(hex) - cursor, "%02X ",
+                           static_cast<unsigned int>(dropped[i]));
+      }
+      if (cursor > 0) {
+        hex[cursor - 1] = '\0';
+      }
+      ESP_LOGI(TAG, "Dropped %s bytes: %s", name, hex);
+    };
+    log_dropped(protocol_lib::message::FrameBufferChannel::CH_LISTENER, "listener");
+    log_dropped(protocol_lib::message::FrameBufferChannel::CH_HMI, "HMI");
+    log_dropped(protocol_lib::message::FrameBufferChannel::CH_MAIN, "main");
+#endif
+  }
+#endif
 
   uint8_t buffer[protocol_lib::message::HEATPUMP_MAX_FRAME_LENGTH];
   auto &state = protocol_lib::DHWState::getInstance();

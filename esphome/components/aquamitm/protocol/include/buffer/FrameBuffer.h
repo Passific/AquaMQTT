@@ -47,8 +47,10 @@ class FrameBuffer {
   uint64_t mUnhandledCount;
   uint64_t mHandledCount;
 
+#if defined(AQUAMITM_DEBUG_FRAME_TIMING)
   uint8_t mPreviousFrameId;
   unsigned long mLastValidFrameTimestamp;
+#endif
 };
 
 #endif  // AQUAMITM_FRAMEBUFFER_H

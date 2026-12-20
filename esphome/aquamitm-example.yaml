@@ -29,51 +29,9 @@ aquamitm:
   id: heat_pump
   mode: mitm
   hardware: nano_esp32
+  baud_rate: 9550
   stop_bits: 2
+  override_time_and_date: true
+  max_water_temperature: 62.0
+  absence_water_temperature: 20.0
   time_id: local_time
-  water_temperature:
-    name: Water Temperature
-  supply_air_temperature:
-    name: Supply Air Temperature
-  evaporator_upper_temperature:
-    name: Evaporator Air Temperature Upper
-  evaporator_lower_temperature:
-    name: Evaporator Air Temperature Lower
-  compressor_outlet_temperature:
-    name: Compressor Outlet Temperature
-  target_temperature:
-    name: Target Water Temperature
-  total_energy:
-    name: Total Energy
-  power_total:
-    name: Current Power
-  heating_element_active:
-    name: Heating Element Active
-  heatpump_active:
-    name: Heat Pump Active
-  fan_active:
-    name: Fan Active
-  defrost_active:
-    name: Defrost Active
-  operation_mode:
-    name: Operation Mode
-  operation_type:
-    name: Operation Type
-  protocol_version:
-    name: Protocol Version
-  operation_mode_control:
-    name: Heat Pump Operation Mode
-  operation_type_control:
-    name: Heat Pump Operation Type
-  target_temperature_control:
-    name: Set Target Temperature
-  reset_overrides:
-    name: Reset Heat Pump Overrides
-  pv_heatpump_override:
-    name: PV Heat Pump Override
-  pv_heating_element_override:
-    name: PV Heating Element Override
-  heating_element_control:
-    name: Heating Element Allowed
-  emergency_mode_control:
-    name: Emergency Mode

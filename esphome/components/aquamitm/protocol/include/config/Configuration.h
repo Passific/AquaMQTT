@@ -10,18 +10,33 @@ constexpr EOperationMode OPERATION_MODE = EOperationMode::LISTENER;
 constexpr EOperationMode OPERATION_MODE = EOperationMode::MITM;
 #endif
 
+#ifdef AQUAMITM_OVERRIDE_TIME_AND_DATE
+constexpr bool OVERRIDE_TIME_AND_DATE_IN_MITM =
+    AQUAMITM_OVERRIDE_TIME_AND_DATE != 0;
+#else
 constexpr bool OVERRIDE_TIME_AND_DATE_IN_MITM = true;
-constexpr bool DEBUG_PUBLISH_FRAME_TIMING_IN_LISTENER_MODE = false;
-constexpr bool DEBUG_PUBLISH_DROPPED_MESSAGES = false;
-constexpr float MAX_WATER_TEMPERATURE = 62.0;
-constexpr float ABSENCE_WATER_TEMPERATURE = 20.0;
+#endif
+#ifdef AQUAMITM_MAX_WATER_TEMPERATURE
+constexpr float MAX_WATER_TEMPERATURE = AQUAMITM_MAX_WATER_TEMPERATURE;
+#else
+constexpr float MAX_WATER_TEMPERATURE = 62.0f;
+#endif
+#ifdef AQUAMITM_ABSENCE_WATER_TEMPERATURE
+constexpr float ABSENCE_WATER_TEMPERATURE = AQUAMITM_ABSENCE_WATER_TEMPERATURE;
+#else
+constexpr float ABSENCE_WATER_TEMPERATURE = 20.0f;
+#endif
 
 #ifdef AQUAMITM_STOP_BITS_1
 constexpr uint8_t DEFAULT_SERIAL_STOP_BITS = 1;
 #else
 constexpr uint8_t DEFAULT_SERIAL_STOP_BITS = 2;
 #endif
+#ifdef AQUAMITM_SERIAL_BAUD
+constexpr unsigned long DEFAULT_SERIAL_BAUD = AQUAMITM_SERIAL_BAUD;
+#else
 constexpr unsigned long DEFAULT_SERIAL_BAUD = 9550;
+#endif
 
 #ifdef AQUAMITM_CUSTOM_PIN_MAP
 constexpr int8_t GPIO_MAIN_RX = AQUAMITM_CUSTOM_GPIO_MAIN_RX;

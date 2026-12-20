@@ -12,6 +12,14 @@ This local ESPHome component embeds the serial frame parser, protocol codecs, st
 6. Set `stop_bits: 1` only for heat pumps that require 8N1. The default is 9550 baud, 8N2.
 7. Configure the ESPHome API integration in Home Assistant.
 
-The example uses ESPHome SNTP for the HMI time/date override. Remove `time_id` and the `time:` block to disable it. Entities are optional; add or remove keys under `aquamitm:` as needed.
+The example uses ESPHome SNTP for the HMI time/date override. Remove `time_id` and the `time:` block to disable it. Sensor, binary sensor, text sensor, and control entities are created automatically in MITM mode; less commonly used readings and potentially disruptive controls are disabled by default and can be enabled in Home Assistant. Entity names and metadata are managed by the component. Listener mode does not create controls.
+
+Set `baud_rate` to configure the heat-pump UART serial-link speed. The default is `9550`.
+
+Set `debug_frame_timing: true` to compile frame-to-frame timing diagnostics or `debug_dropped_messages: true` to compile dropped-byte diagnostics. Both features emit to the ESPHome/serial log every five seconds and are omitted when not enabled.
+
+Set `override_time_and_date: false` to prevent the component from overriding the heat pump clock and calendar. The default is `true`.
+
+Set `max_water_temperature` and `absence_water_temperature` to configure the allowed target-temperature range. They default to `62.0` and `20.0` degrees Celsius respectively.
 
 The protocol implementation is stored under `components/aquamitm/protocol` and can be copied or versioned independently from the standalone firmware repository.

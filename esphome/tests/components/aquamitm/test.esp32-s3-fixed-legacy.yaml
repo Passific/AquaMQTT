@@ -17,4 +17,8 @@ aquamitm:
   mode: listener
   protocol: legacy
   hardware: custom
+  baud_rate: 9550
   main_rx_pin: GPIO4
+  override_time_and_date: false
+  max_water_temperature: 60.0
+  absence_water_temperature: 15.0

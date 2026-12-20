@@ -2,10 +2,11 @@
 
 #include <config/Configuration.h>
 #include "esphome/core/hal.h"
+#include "esphome/core/log.h"
 
 #include "state/DHWState.h"
 
-#define FRAME_ID_LEN_BYTES 1
+static constexpr uint8_t FRAME_ID_LEN_BYTES = 1;
 
 using namespace aquamitm;
 using namespace aquamitm::message;
@@ -18,9 +19,13 @@ FrameBuffer::FrameBuffer(const FrameBufferChannel channel)
       mDroppedCount(0),
       mCRCFailCount(0),
       mUnhandledCount(0),
-      mHandledCount(0),
+      mHandledCount(0)
+#if defined(AQUAMITM_DEBUG_FRAME_TIMING)
+      ,
       mPreviousFrameId(0),
-      mLastValidFrameTimestamp(0) {
+      mLastValidFrameTimestamp(0)
+#endif
+{
   if (channel == FrameBufferChannel::CH_LISTENER) {
     mHandle194 = true;
     mHandle193 = true;
@@ -46,12 +51,17 @@ int FrameBuffer::pushByte(const int val) {
   // if buffer is full, we drop elements from the beginning
   if (mBuffer.isFull()) {
     uint8_t retVal;
-    mBuffer.pop(retVal);
+    if (!mBuffer.pop(retVal)) {
+      ESP_LOGE("aquamitm.framebuffer", "Unexpected ring buffer underflow while dropping oldest byte");
+      mBuffer.clear();
+      mBuffer.push(val);
+      return 0;
+    }
 
     // allow debuggability if we unexceptionally drop something from the ringbuffer
-    if (config::DEBUG_PUBLISH_DROPPED_MESSAGES) {
+#if defined(AQUAMITM_DEBUG_DROPPED_MESSAGES)
       DHWState::getInstance().debugAddToDropBuffer(mChannel, retVal);
-    }
+#endif
 
     mDroppedCount++;
   }
@@ -94,12 +104,20 @@ int FrameBuffer::handleFrame() {
 
     // move frameId out of ringbuffer
     uint8_t frameId;
-    mBuffer.pop(frameId);
+    if (!mBuffer.pop(frameId)) {
+      ESP_LOGE("aquamitm.framebuffer", "Unexpected ring buffer underflow while reading frame ID");
+      mBuffer.clear();
+      return 0;
+    }
 
     // move payload out of ringbuffer
     for (int i = 0; i < payloadLength; i++) {
       uint8_t retVal;
-      mBuffer.pop(retVal);
+      if (!mBuffer.pop(retVal)) {
+        ESP_LOGE("aquamitm.framebuffer", "Unexpected ring buffer underflow while reading payload");
+        mBuffer.clear();
+        return 0;
+      }
       mTransferBuffer[i] = retVal;
     }
 
@@ -112,7 +130,11 @@ int FrameBuffer::handleFrame() {
     if (protocolVersion == PROTOCOL_NEXT || protocolVersion == PROTOCOL_ODYSSEE) {
       // move checksum out of ringbuffer
       uint8_t actualChecksum;
-      mBuffer.pop(actualChecksum);
+      if (!mBuffer.pop(actualChecksum)) {
+        ESP_LOGE("aquamitm.framebuffer", "Unexpected ring buffer underflow while reading checksum");
+        mBuffer.clear();
+        return 0;
+      }
 
       int desiredChecksum = generateXorChecksum(mTransferBuffer, payloadLength);
 
@@ -126,7 +148,11 @@ int FrameBuffer::handleFrame() {
       if (mLockedChecksum == CHECKSUM_TYPE_UNKNOWN) {
         // try xor
         uint8_t crcVal1;
-        mBuffer.pop(crcVal1);
+        if (!mBuffer.pop(crcVal1)) {
+          ESP_LOGE("aquamitm.framebuffer", "Unexpected ring buffer underflow while reading checksum");
+          mBuffer.clear();
+          return 0;
+        }
         int xorChecksum = generateXorChecksum(mTransferBuffer, payloadLength);
 
         if (crcVal1 == xorChecksum) {
@@ -135,7 +161,11 @@ int FrameBuffer::handleFrame() {
         } else {
           // try crc16
           uint8_t crcVal2;
-          mBuffer.pop(crcVal2);
+          if (!mBuffer.pop(crcVal2)) {
+            ESP_LOGE("aquamitm.framebuffer", "Unexpected ring buffer underflow while reading CRC");
+            mBuffer.clear();
+            return 0;
+          }
 
           uint16_t desiredCRC = crcVal1 << 8 | crcVal2;
           uint16_t actualCRC = mCRC.ccitt(mTransferBuffer, payloadLength);
@@ -149,7 +179,11 @@ int FrameBuffer::handleFrame() {
         }
       } else if (mLockedChecksum == CHECKSUM_TYPE_XOR) {
         uint8_t actualChecksum;
-        mBuffer.pop(actualChecksum);
+        if (!mBuffer.pop(actualChecksum)) {
+          ESP_LOGE("aquamitm.framebuffer", "Unexpected ring buffer underflow while reading checksum");
+          mBuffer.clear();
+          return 0;
+        }
 
         int desiredChecksum = generateXorChecksum(mTransferBuffer, payloadLength);
 
@@ -157,11 +191,19 @@ int FrameBuffer::handleFrame() {
       } else if (mLockedChecksum == CHECKSUM_TYPE_CRC16) {
         // move crc out of ringbuffer
         uint8_t crcVal1;
-        mBuffer.pop(crcVal1);
+        if (!mBuffer.pop(crcVal1)) {
+          ESP_LOGE("aquamitm.framebuffer", "Unexpected ring buffer underflow while reading CRC");
+          mBuffer.clear();
+          return 0;
+        }
 
         // move crc out of ringbuffer
         uint8_t crcVal2;
-        mBuffer.pop(crcVal2);
+        if (!mBuffer.pop(crcVal2)) {
+          ESP_LOGE("aquamitm.framebuffer", "Unexpected ring buffer underflow while reading CRC");
+          mBuffer.clear();
+          return 0;
+        }
 
         uint16_t desiredCRC = crcVal1 << 8 | crcVal2;
         uint16_t actualCRC = mCRC.ccitt(mTransferBuffer, payloadLength);
@@ -171,7 +213,8 @@ int FrameBuffer::handleFrame() {
 
     // completed and valid frame, move complete frame and ownership to frame handler
     if (crcResult) {
-      if (mChannel == FrameBufferChannel::CH_LISTENER && config::DEBUG_PUBLISH_FRAME_TIMING_IN_LISTENER_MODE) {
+#if defined(AQUAMITM_DEBUG_FRAME_TIMING)
+      if (mChannel == FrameBufferChannel::CH_LISTENER) {
         // determine protocol frequencies without signal analyzer
         if (mPreviousFrameId != 0) {
           DHWState::getInstance().debugSaveFrameTiming(mPreviousFrameId, frameId,
@@ -180,6 +223,7 @@ int FrameBuffer::handleFrame() {
         mPreviousFrameId = frameId;
         mLastValidFrameTimestamp = esphome::millis();
       }
+#endif
 
       // lock the protocol version, since we found a valid message and checksum is good
       if (mLockedProtocol != protocolVersion) {

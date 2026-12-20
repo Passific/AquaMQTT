@@ -124,6 +124,7 @@ class AquaMITMComponent : public Component {
   protocol_lib::message::ProtocolVersion published_protocol_{protocol_lib::message::PROTOCOL_UNKNOWN};
   uint32_t last_poll_{0};
   uint32_t last_time_update_{0};
+  uint32_t last_debug_update_{0};
 };
 
 class AquaMITMSelect : public esphome::select::Select {
